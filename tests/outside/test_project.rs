@@ -31,24 +31,23 @@ impl TestProject {
         self.write(&format!("crates/{name}/src/lib.rs"), "");
     }
 
-    /// What the `obligate` command prints, or why it failed.
+    /// What the `obligate` command prints. It's an `Err` if the command failed.
     pub fn obligate(&self, arguments: &[&str]) -> Result<String, String> {
-        run(Command::new(env!("CARGO_BIN_EXE_obligate")).args(arguments).current_dir(&self.0))
+        self.obligate_in("", arguments)
     }
 
+    /// Runs the command in a folder of the project.
+    pub fn obligate_in(&self, folder: &str, arguments: &[&str]) -> Result<String, String> {
+        run(Command::new(env!("CARGO_BIN_EXE_obligate")).args(arguments).current_dir(self.0.join(folder)))
+    }
+
+    /// The report, whether the Contract is met or not.
     pub fn report(&self) -> String {
-        self.obligate(&[]).unwrap()
+        self.obligate(&[]).unwrap_or_else(|report| report)
     }
 
-    /// Runs `cargo test` in a package that has this copy of obligate as a dependency.
-    pub fn cargo_test(&self, package: &str) -> Result<String, String> {
-        let obligate = Path::new(env!("CARGO_MANIFEST_DIR"));
-        // The same versions of the libraries, so that nothing has to be downloaded.
-        fs::copy(obligate.join("Cargo.lock"), self.0.join("Cargo.lock")).unwrap();
-        let mut command = Command::new(env!("CARGO"));
-        command.args(["test", "--offline", "--no-fail-fast"]).current_dir(self.0.join("crates").join(package));
-        // Shared, so that the libraries are only built once.
-        run(command.env("CARGO_TARGET_DIR", Path::new(env!("CARGO_TARGET_TMPDIR")).join("target")))
+    pub fn cargo_test(&self) -> String {
+        run(Command::new(env!("CARGO")).args(["test", "--target-dir", "target"]).current_dir(&self.0)).unwrap()
     }
 }
 

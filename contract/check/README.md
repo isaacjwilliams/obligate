@@ -1,14 +1,13 @@
 # Check
 
-The check that runs in a project's own `cargo test`.
+Whether the Contract and the tests agree.
 
 ## Obligations
 
 - **K1** Every obligation has a test that runs.
-- **K2** `cargo test` fails when the Contract and the tests don't agree. It shows every problem at once, the way the report does: its file, its line and how to fix it.
-- **K3** A project runs the check by calling `obligate::check()` in one of its own tests. It works from any package in the workspace, without any settings.
+- **K2** `obligate` fails when the Contract isn't met, so it can be a step in a check command, a commit hook or CI. It shows every problem at once: its file, its line and how to fix it. When the Contract is met it succeeds, even if some source files aren't covered. It works from any folder in the workspace, without any settings.
 
 ```covers
-src/lib.rs
+src/main.rs
 src/project.rs
 ```

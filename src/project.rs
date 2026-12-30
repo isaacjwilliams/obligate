@@ -1,14 +1,14 @@
 use std::error::Error;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::{env, fmt, fs};
+use std::{fmt, fs};
 
 use serde_json::Value;
 
 use crate::code::{Code, Test};
 use crate::contract::{Contract, Obligation};
 
-/// The workspace that the command or the test was started in.
+/// The workspace that the command was started in.
 pub struct Project {
     pub contract: Contract,
     pub code: Code,
@@ -83,11 +83,11 @@ impl Project {
         text += &format!("\nThe Contract covers {covered} of {} source files.\n", sources.len());
         text += &uncovered.iter().map(|file| format!("Not covered: {file}\n")).collect::<String>();
         let problems = self.problems();
-        text + &if problems.is_empty() {
-            "\nThe Contract is met.\n".into()
-        } else {
-            format!("\n{}\n", not_met(&problems))
+        if problems.is_empty() {
+            return text + "\nThe Contract is met.\n";
         }
+        text += &format!("\nThe Contract isn't met. {} to fix:\n\n", problems.len());
+        text + &problems.iter().map(|Problem { place, message }| format!("{place}: {message}\n")).collect::<String>()
     }
 }
 
@@ -97,17 +97,9 @@ impl fmt::Display for Place {
     }
 }
 
-/// Says that the Contract isn't met, and everything there is to fix.
-pub fn not_met(problems: &[Problem]) -> String {
-    let lines: String = problems.iter().map(|Problem { place, message }| format!("\n{place}: {message}")).collect();
-    format!("The Contract isn't met. {} to fix:\n{lines}", problems.len())
-}
-
 /// The packages in the workspace, and the libraries, apps and test programs in each.
 fn ask_cargo() -> Result<Value, Box<dyn Error>> {
-    // Cargo says where it is when it starts a test, so the test asks the same one.
-    let cargo = env::var("CARGO").unwrap_or("cargo".into());
-    let answer = Command::new(cargo).args(["metadata", "--no-deps", "--format-version=1"]).output()?;
+    let answer = Command::new("cargo").args(["metadata", "--no-deps", "--format-version=1"]).output()?;
     if !answer.status.success() {
         return Err(String::from_utf8_lossy(&answer.stderr).into());
     }

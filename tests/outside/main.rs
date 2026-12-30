@@ -1,4 +1,4 @@
-//! Tests obligate through what its users see: the command, and `cargo test` in a project that uses it.
+//! Tests obligate through what its users see: the command.
 
 #![allow(clippy::unwrap_used)]
 

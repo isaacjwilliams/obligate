@@ -1,6 +1,6 @@
 use crate::test_project::{TestProject, test};
 
-// Contract: report/R2, report/R4, report/R5
+// Contract: check/K2, report/R2, report/R4, report/R5
 #[test]
 fn the_report_has_the_layout_in_the_contract() {
     let project = TestProject::new("sources");
@@ -32,7 +32,8 @@ Not covered: crates/app/templates/parts/menu.html
 The Contract isn't met. 1 to fix:
 
 contract/cart/README.md:2: ";
-    assert!(project.report().starts_with(expected), "{}", project.report());
+    let report = project.obligate(&[]).unwrap_err();
+    assert!(report.starts_with(expected), "{report}");
     assert!(include_str!("../../contract/report/README.md").contains(expected), "the Contract has another layout");
 }
 

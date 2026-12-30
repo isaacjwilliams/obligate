@@ -18,7 +18,7 @@ fn each_folder_with_a_readme_is_a_part() {
 #[test]
 fn a_project_without_obligations_has_something_to_fix() {
     let project = TestProject::new("empty");
-    assert_problems(&project.report(), &[("contract/<part>/README.md:1", "")]);
+    assert_problems(&project.obligate(&[]).unwrap_err(), &[("contract/<part>/README.md:1", "")]);
 }
 
 // Contract: contract/C2
@@ -62,7 +62,7 @@ fn an_id_is_used_only_once() {
     project.write("contract/desk/README.md", "- **D1** Opens.\n\n- **D1** Closes.\n");
     project.write("contract/till/README.md", "- **D1** Counts. This is till/D1, so it's fine.\n");
     project.write("crates/app/src/lib.rs", &test("desk/D1, till/D1", "opens"));
-    assert_problems(&project.report(), &[("contract/desk/README.md:3", "desk/D1")]);
+    assert_problems(&project.obligate(&[]).unwrap_err(), &[("contract/desk/README.md:3", "desk/D1")]);
 }
 
 // Contract: contract/C4
@@ -74,6 +74,7 @@ fn every_covered_file_exists_and_can_be_in_several_parts() {
     project.write("crates/app/src/lib.rs", &test("desk/D1", "opens"));
     project.write("contract/till/README.md", "```covers\ncrates/app/src/lib.rs\ncrates/app/src\n```\n");
     project.write("contract/yard/README.md", "```text\ncrates/app/src/example.rs\n```\n");
-    assert_problems(&project.report(), &[("contract/desk/README.md:6", ""), ("contract/till/README.md:3", "")]);
-    assert!(project.report().contains("The Contract covers 1 of 1 source files."), "{}", project.report());
+    let report = project.obligate(&[]).unwrap_err();
+    assert_problems(&report, &[("contract/desk/README.md:6", ""), ("contract/till/README.md:3", "")]);
+    assert!(report.contains("The Contract covers 1 of 1 source files."), "{report}");
 }

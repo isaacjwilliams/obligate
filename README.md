@@ -2,7 +2,7 @@
 
 Checks that a Rust project's Contract and its tests agree.
 
-A Contract, in [Impatient Programming](https://impatientprogramming.org/rules/), says what the software must do, as numbered obligations in Markdown. Each one is proved by at least one test that names it. With obligate, `cargo test` fails when:
+A Contract, in [Impatient Programming](https://impatientprogramming.org/rules/), says what the software must do, as numbered obligations in Markdown. Each one is proved by at least one test that names it. `obligate` fails when:
 
 - there are no obligations
 - an obligation has no test that runs
@@ -14,32 +14,45 @@ A Contract, in [Impatient Programming](https://impatientprogramming.org/rules/),
 
 You need Rust 1.99 or later. These steps work in an empty workspace.
 
-**1. Add obligate** to the `Cargo.toml` of any one package:
+**1. Install the `obligate` command.** With [mise](https://mise.jdx.dev), add it to the project's `mise.toml`, and run `mise install`:
 
 ```toml
-[dev-dependencies]
-obligate = { git = "https://github.com/isaacjwilliams/obligate", tag = "v0.1.0" }
+[tools]
+"cargo:https://github.com/isaacjwilliams/obligate" = "tag:v0.2.0"
 ```
 
-**2. Write the first obligation**, in `contract/contract/README.md` at the top of the workspace:
+Without mise, run `cargo install --locked --git https://github.com/isaacjwilliams/obligate --tag v0.2.0`.
+
+**2. Write the first obligation**, in a folder for one part of the software, such as `contract/cart/README.md` at the top of the workspace:
 
 ```markdown
-# Contract
+# Cart
 
-- **K1** Every obligation has a test, and every test names an obligation.
+- **C1** An empty cart costs nothing.
 ```
 
-**3. Add the test that checks it**, in `tests/obligations.rs` of the same package:
+**3. Name it above the test that proves it:**
 
 ```rust
-// Contract: contract/K1
+fn total(prices: &[u32]) -> u32 {
+    prices.iter().sum()
+}
+
+// Contract: cart/C1
 #[test]
-fn the_contract_is_met() {
-    obligate::check();
+fn an_empty_cart_costs_nothing() {
+    assert_eq!(total(&[]), 0);
 }
 ```
 
-`cargo test` now checks the whole workspace. If `cargo new --lib` wrote an example test, `it_works`, delete it: it names no obligation.
+If `cargo new --lib` wrote an example test, `it_works`, delete it: it names no obligation.
+
+**4. Run `obligate` wherever you run `cargo test`**, such as a check command, a commit hook or CI. It works from any folder in the workspace. It reads the tests but doesn't run them, so you need both:
+
+```toml
+[tasks.check]
+run = ["cargo test", "obligate"]
+```
 
 A failure looks like this:
 
@@ -85,30 +98,26 @@ fn the_page_of_a_new_cart_is_empty() {
 
 ## Reports
 
-The reports need the `obligate` command. With [mise](https://mise.jdx.dev), add it to `mise.toml`, with the same tag as in `Cargo.toml`. The second line is only for `obligate kills`, and is the version of cargo-mutants that obligate was tested with:
+Besides checking the Contract, **`obligate`** lists every obligation with its tests, and the source files that no part covers. Those are the Rust files the software is made from, and anything in a package's `templates/` folder. An uncovered file doesn't make it fail.
 
-```toml
-[tools]
-"cargo:https://github.com/isaacjwilliams/obligate" = "tag:v0.1.0"
-"cargo:cargo-mutants" = "27.1.0"
-```
-
-**`obligate`** says whether the Contract is met. It also lists every obligation with its tests, and the source files that no part covers. Those are the Rust files the software is made from, and anything in a package's `templates/` folder.
-
-**`obligate kills target/mutants.out`** shows what each test caught in a run of [cargo-mutants](https://mutants.rs), starting with the tests that caught least:
+**`obligate kills target/mutants.out`** shows what each test caught in a run of [cargo-mutants](https://mutants.rs), starting with the tests that caught least. It never fails because of what they caught:
 
 - "Caught" is 0: the test caught nothing.
 - "Only by it" is 0: it caught nothing that another test didn't.
 
-It also lists the obligations whose tests caught nothing. `the_contract_is_met` is usually one of the tests with 0, because it tests the project's Contract and not its code.
+It also lists the obligations whose tests caught nothing.
+
+With mise, add cargo-mutants to `mise.toml`. This is the version that obligate was tested with. Another one often works too, and the report says when a run came from one:
+
+```toml
+"cargo:cargo-mutants" = "27.1.0"
+```
 
 It needs a full run, with every test run on every mutant, so add this to `.cargo/mutants.toml`:
 
 ```toml
 additional_cargo_test_args = ["--no-fail-fast"]
 ```
-
-Another version of cargo-mutants often works too. The report says when a run came from one.
 
 A run with `--in-diff` only breaks some of the code, so most tests will look useless. Give it a different `--output` folder, so that it doesn't replace the full run.
 
@@ -120,6 +129,15 @@ A run with `--in-diff` only breaks some of the code, so most tests will look use
 - That a test program has `harness = false`. Its tests count as if they ran.
 - Modules with a `#[path]`. It stops and says it can't find the file.
 - That a line starting with `// Contract:` is inside a string of several lines. It's treated as a comment.
+
+## Switch from v0.1.0
+
+In v0.1.0, a test ran the check. Now the command does:
+
+1. Change the tag in `mise.toml` to `v0.2.0`, and run `mise install`.
+2. Add `obligate` to your check command.
+3. Delete the test that calls `obligate::check()`, and `obligate` from every `Cargo.toml`.
+4. Delete the obligations that only that test proved. They were about the check, not your software. If that leaves a part empty, delete the part.
 
 ## Work on obligate
 

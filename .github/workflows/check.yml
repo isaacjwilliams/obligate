@@ -15,7 +15,6 @@ jobs:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
       - run: mise run check
-      - run: mise run contract
 
   # Fails when the tests miss a mistake in the code.
   mutate:

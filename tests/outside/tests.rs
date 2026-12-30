@@ -38,7 +38,7 @@ fn tests_have_the_names_that_cargo_test_prints() {
     ];
     assert_eq!(found, expected);
 
-    let printed = project.cargo_test("app").unwrap();
+    let printed = project.cargo_test();
     let mut ran: Vec<&str> =
         printed.lines().filter_map(|line| line.strip_prefix("test ")?.strip_suffix(" ... ok")).collect();
     ran.sort();
@@ -47,7 +47,7 @@ fn tests_have_the_names_that_cargo_test_prints() {
     assert_eq!(ran, without_program);
 }
 
-// Contract: tests/T1, tests/T3, report/R1, report/R4, report/R5
+// Contract: tests/T1, tests/T3, report/R1
 #[test]
 fn a_test_can_have_other_attributes_and_comments() {
     let project = TestProject::new("attributes");
@@ -96,10 +96,9 @@ b/B2
 
 The Contract covers";
     assert!(project.report().starts_with(expected), "{}", project.report());
-    assert!(project.report().ends_with("\n\nThe Contract is met.\n"), "{}", project.report());
 }
 
-// Contract: tests/T2, tests/T5, check/K1, report/R3, report/R5
+// Contract: tests/T2, tests/T5, check/K1, report/R5
 #[test]
 fn a_test_that_does_not_run_proves_nothing() {
     let project = TestProject::new("ignored");
@@ -127,7 +126,7 @@ fn a_test_that_does_not_run_proves_nothing() {
         ("crates/app/tests/api/forgotten.rs:1", ""),
         ("crates/till/src/lib.rs:1", ""),
     ];
-    assert_problems(&project.report(), &expected);
+    assert_problems(&project.obligate(&[]).unwrap_err(), &expected);
 }
 
 // Contract: tests/T3, tests/T5
@@ -153,5 +152,5 @@ fn a_comment_has_to_be_directly_above_its_test() {
     project.write("crates/app/src/lib.rs", &code);
     let places =
         ["crates/app/src/lib.rs:1", "crates/app/src/lib.rs:4", "crates/app/src/lib.rs:6", "crates/app/src/lib.rs:12"];
-    assert_problems(&project.report(), &places.map(|place| (place, "")));
+    assert_problems(&project.obligate(&[]).unwrap_err(), &places.map(|place| (place, "")));
 }

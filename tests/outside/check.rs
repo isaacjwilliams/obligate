@@ -1,20 +1,13 @@
 use crate::test_project::{TestProject, assert_problems, test};
 
-// Contract: check/K2, check/K3, tests/T1, tests/T4
+// Contract: check/K2, tests/T1, tests/T4
 #[test]
-fn cargo_test_shows_everything_there_is_to_fix() {
+fn it_fails_and_shows_everything_there_is_to_fix() {
     let project = TestProject::new("fails");
-    // The check runs in the second package, and finds what is wrong in the first.
-    let obligate = format!("[dev-dependencies]\nobligate = {{ path = {:?} }}\n", env!("CARGO_MANIFEST_DIR"));
-    project.add_package("till", &obligate);
-    let check = "// Contract: contract/K1\n#[test]\nfn the_contract_is_met() {\n    obligate::check();\n}\n";
-    project.write("crates/till/tests/obligations.rs", check);
-    project.write("contract/contract/README.md", "- **K1** The Contract and the tests agree.\n");
-
+    project.add_package("till", "");
     let contract = "- **D1** Opens.\n- **D1** Closes.\n- **D2** Waves.\n\n```covers\ncrates/app/src/gone.rs\n```\n";
     project.write("contract/desk/README.md", contract);
     project.write("crates/app/src/lib.rs", &(test("desk/D1, desk/D9", "opens") + "#[test]\nfn waves() {}\n"));
-    let output = project.cargo_test("till").unwrap_err();
     let expected = [
         ("contract/desk/README.md:2", "desk/D1"),
         ("contract/desk/README.md:3", "desk/D2"),
@@ -22,5 +15,16 @@ fn cargo_test_shows_everything_there_is_to_fix() {
         ("crates/app/src/lib.rs:3", "desk/D9"),
         ("crates/app/src/lib.rs:5", ""),
     ];
-    assert_problems(&output, &expected);
+    // It runs in the second package, and finds what is wrong in the first.
+    assert_problems(&project.obligate_in("crates/till/src", &[]).unwrap_err(), &expected);
+}
+
+// Contract: check/K2, report/R4, report/R5
+#[test]
+fn it_succeeds_when_the_contract_is_met_but_does_not_cover_everything() {
+    let project = TestProject::new("met");
+    project.write("contract/desk/README.md", "- **D1** Opens.\n");
+    project.write("crates/app/src/lib.rs", &test("desk/D1", "opens"));
+    let report = project.obligate(&[]).unwrap();
+    assert!(report.ends_with("Not covered: crates/app/src/lib.rs\n\nThe Contract is met.\n"), "{report}");
 }
