@@ -18,10 +18,10 @@ You need Rust 1.99 or later. These steps work in an empty workspace.
 
 ```toml
 [tools]
-"cargo:https://github.com/isaacjwilliams/obligate" = "tag:v0.2.0"
+"cargo:https://github.com/isaacjwilliams/obligate" = "tag:v0.3.0"
 ```
 
-Without mise, run `cargo install --locked --git https://github.com/isaacjwilliams/obligate --tag v0.2.0`.
+Without mise, run `cargo install --locked --git https://github.com/isaacjwilliams/obligate --tag v0.3.0`.
 
 **2. Write the first obligation**, in a folder for one part of the software, such as `contract/cart/README.md` at the top of the workspace:
 
@@ -98,7 +98,9 @@ fn the_page_of_a_new_cart_is_empty() {
 
 ## Reports
 
-Besides checking the Contract, **`obligate`** lists every obligation with its tests, and the source files that no part covers. Those are the Rust files the software is made from, and anything in a package's `templates/` folder. An uncovered file doesn't make it fail.
+**`obligate`** also shows the source files that no part covers. Those are the Rust files the software is made from, and anything in a package's `templates/` folder. An uncovered file doesn't make it fail.
+
+**`obligate list`** shows every obligation with the tests that prove it.
 
 **`obligate kills target/mutants.out`** shows what each test caught in a run of [cargo-mutants](https://mutants.rs), starting with the tests that caught least. It never fails because of what they caught:
 
@@ -130,11 +132,13 @@ A run with `--in-diff` only breaks some of the code, so most tests will look use
 - Modules with a `#[path]`. It stops and says it can't find the file.
 - That a line starting with `// Contract:` is inside a string of several lines. It's treated as a comment.
 
-## Switch from v0.1.0
+## Switch from an older version
 
-In v0.1.0, a test ran the check. Now the command does:
+**From v0.2.0:** change the tag in `mise.toml` to `v0.3.0`, and run `mise install`. `obligate` no longer lists the obligations, so use `obligate list` where you want them.
 
-1. Change the tag in `mise.toml` to `v0.2.0`, and run `mise install`.
+**From v0.1.0**, where a test ran the check:
+
+1. Change the tag in `mise.toml` to `v0.3.0`, and run `mise install`.
 2. Add `obligate` to your check command.
 3. Delete the test that calls `obligate::check()`, and `obligate` from every `Cargo.toml`.
 4. Delete the obligations that only that test proved. They were about the check, not your software. If that leaves a part empty, delete the part.

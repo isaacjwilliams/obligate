@@ -23,8 +23,8 @@ fn tests_have_the_names_that_cargo_test_prints() {
     project.write("crates/app/tests/folder/inner.rs", &test("a/A1", "in_a_test_folder"));
     project.write("contract/a/README.md", "- **A1** Works.\n");
 
-    let report = project.report();
-    let mut found: Vec<&str> = report.lines().filter_map(|line| line.strip_prefix("  ")?.split("  ").next()).collect();
+    let list = project.list();
+    let mut found: Vec<&str> = list.lines().filter_map(|line| line.strip_prefix("  ")?.split("  ").next()).collect();
     found.sort();
     let expected = [
         "app::entry::form::in_a_folder",
@@ -93,9 +93,8 @@ b/B1
   app::with_tokio  crates/app/src/lib.rs:3
 b/B2
   app::on_two_lines  crates/app/src/lib.rs:10
-
-The Contract covers";
-    assert!(project.report().starts_with(expected), "{}", project.report());
+";
+    assert_eq!(project.list(), expected);
 }
 
 // Contract: tests/T2, tests/T5, check/K1, report/R5

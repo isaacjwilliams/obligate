@@ -1,8 +1,8 @@
 use crate::test_project::{TestProject, test};
 
-// Contract: check/K2, report/R2, report/R4, report/R5
+// Contract: check/K2, report/R1, report/R2, report/R4, report/R5
 #[test]
-fn the_report_has_the_layout_in_the_contract() {
+fn the_reports_have_the_layouts_in_the_contract() {
     let project = TestProject::new("sources");
     let cart =
         "- **C1** A new cart is empty.\n- **C2** The total includes tax.\n\n```covers\ncrates/app/src/cart.rs\n```\n";
@@ -18,11 +18,13 @@ fn the_report_has_the_layout_in_the_contract() {
     for file in ["icon.svg", "templates/parts/menu.html", "templates/.DS_Store"] {
         project.write(&format!("crates/app/{file}"), "");
     }
-    let expected = "\
+    let list = "\
 cart/C1
   app::cart::a_new_cart_is_empty  crates/app/src/cart.rs:3
 cart/C2
-
+";
+    assert_eq!(project.list(), list);
+    let expected = "\
 The Contract covers 1 of 5 source files.
 Not covered: crates/app/build.rs
 Not covered: crates/app/src/lib.rs
@@ -34,7 +36,8 @@ The Contract isn't met. 1 to fix:
 contract/cart/README.md:2: ";
     let report = project.obligate(&[]).unwrap_err();
     assert!(report.starts_with(expected), "{report}");
-    assert!(include_str!("../../contract/report/README.md").contains(expected), "the Contract has another layout");
+    let contract = include_str!("../../contract/report/README.md");
+    assert!(contract.contains(list) && contract.contains(expected), "the Contract has another layout");
 }
 
 // Contract: report/R3

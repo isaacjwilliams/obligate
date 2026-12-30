@@ -10,8 +10,7 @@ fn each_folder_with_a_readme_is_a_part() {
     project.write("contract/.draft/README.md", "- **B1** Hidden.\n");
     project.write("contract/desk/more/README.md", "- **E1** Too deep.\n");
     project.write("contract/notes/ideas.md", "- **N1** Not in a README.\n");
-    let expected = "desk/D1\ntill/T1\n\nThe Contract covers";
-    assert!(project.report().starts_with(expected), "{}", project.report());
+    assert_eq!(project.list(), "desk/D1\ntill/T1\n");
 }
 
 // Contract: contract/C1, check/K2
@@ -52,7 +51,7 @@ fn an_obligation_starts_with_capitals_and_digits_in_bold() {
         "- **D10** After the examples.",
     ];
     project.write("contract/desk/README.md", &lines.join("\n"));
-    assert!(project.report().starts_with("desk/D1\ndesk/ABC20\ndesk/D10\n\n"), "{}", project.report());
+    assert_eq!(project.list(), "desk/D1\ndesk/ABC20\ndesk/D10\n");
 }
 
 // Contract: contract/C3

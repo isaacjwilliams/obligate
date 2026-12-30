@@ -70,17 +70,23 @@ impl Project {
         self.code.tests.iter().filter(|test| test.proves.iter().any(|id| id == obligation)).collect()
     }
 
-    pub fn report(&self) -> String {
+    /// Every obligation with the tests that prove it.
+    pub fn list(&self) -> String {
         let mut text = String::new();
         for Obligation { id, .. } in &self.contract.obligations {
             let tests = self.tests_for(id);
             text += &format!("{id}\n");
             text += &tests.iter().map(|test| format!("  {}  {}\n", test.name, test.place)).collect::<String>();
         }
+        text
+    }
+
+    /// The source files that no part covers, whether the Contract is met, and everything to fix.
+    pub fn report(&self) -> String {
         let sources = &self.code.sources;
         let uncovered: Vec<&String> = sources.iter().filter(|file| !self.contract.covered.contains(file)).collect();
         let covered = sources.len() - uncovered.len();
-        text += &format!("\nThe Contract covers {covered} of {} source files.\n", sources.len());
+        let mut text = format!("The Contract covers {covered} of {} source files.\n", sources.len());
         text += &uncovered.iter().map(|file| format!("Not covered: {file}\n")).collect::<String>();
         let problems = self.problems();
         if problems.is_empty() {

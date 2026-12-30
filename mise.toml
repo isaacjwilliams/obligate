@@ -5,11 +5,11 @@ rust = { version = "1.99.1", profile = "minimal", components = "rustfmt,clippy,r
 
 [tasks.check]
 description = "Everything that must pass before work is done, except the slower mutation run"
-run = ["cargo fmt --check", "cargo clippy --all-targets -- -D warnings", "cargo test", "mise run contract"]
+run = ["cargo fmt --check", "cargo clippy --all-targets -- -D warnings", "cargo test", "cargo run --quiet"]
 
 [tasks.contract]
-description = "Check that the Contract is met, with this copy of obligate, and list its obligations and their tests"
-run = "cargo run --quiet"
+description = "List every obligation, and the tests that prove it"
+run = "cargo run --quiet -- list"
 
 [tasks.mutate]
 description = "Make deliberate mistakes in the code, and fail if the tests miss one"

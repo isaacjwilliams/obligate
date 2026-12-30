@@ -26,5 +26,11 @@ fn it_succeeds_when_the_contract_is_met_but_does_not_cover_everything() {
     project.write("contract/desk/README.md", "- **D1** Opens.\n");
     project.write("crates/app/src/lib.rs", &test("desk/D1", "opens"));
     let report = project.obligate(&[]).unwrap();
-    assert!(report.ends_with("Not covered: crates/app/src/lib.rs\n\nThe Contract is met.\n"), "{report}");
+    let expected = "\
+The Contract covers 0 of 1 source files.
+Not covered: crates/app/src/lib.rs
+
+The Contract is met.
+";
+    assert_eq!(report, expected);
 }

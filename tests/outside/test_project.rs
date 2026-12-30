@@ -41,9 +41,9 @@ impl TestProject {
         run(Command::new(env!("CARGO_BIN_EXE_obligate")).args(arguments).current_dir(self.0.join(folder)))
     }
 
-    /// The report, whether the Contract is met or not.
-    pub fn report(&self) -> String {
-        self.obligate(&[]).unwrap_or_else(|report| report)
+    /// The obligations and their tests.
+    pub fn list(&self) -> String {
+        self.obligate(&["list"]).unwrap()
     }
 
     pub fn cargo_test(&self) -> String {
