@@ -1,0 +1,20 @@
+[tools]
+# The oldest version that obligate supports, so that every check proves it still works there. See package/P1.
+rust = { version = "1.99.1", profile = "minimal", components = "rustfmt,clippy,rust-analyzer,rust-src" }
+"cargo:cargo-mutants" = "27.1.0"
+
+[tasks.check]
+description = "Everything that must pass before work is done, except the slower mutation run"
+run = ["cargo fmt --check", "cargo clippy --all-targets -- -D warnings", "cargo test"]
+
+[tasks.contract]
+description = "List every obligation, the tests that prove it, and the source files that no part covers"
+run = "cargo run --quiet"
+
+[tasks.mutate]
+description = "Make deliberate mistakes in the code, and fail if the tests miss one"
+run = ["mkdir -p target/mutation", "cargo mutants --jobs 3"]
+
+[tasks.kill-matrix]
+description = "Show what each test caught in the last mutation run, and the obligations whose tests caught nothing"
+run = "cargo run --quiet -- kills target/mutation/mutants.out"

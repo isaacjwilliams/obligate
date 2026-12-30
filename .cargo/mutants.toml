@@ -1,0 +1,8 @@
+# Every mutant must be caught by a test, or listed in exclude_re with the reason that no test can catch it.
+
+output = "target/mutation"
+profile = "mutants"
+# Without this, a run stops at the first test program that fails, and the kill matrix can't see the others.
+additional_cargo_test_args = ["--no-fail-fast"]
+# Some tests build a small project first, which is slower when the computer is busy.
+minimum_test_timeout = 120

@@ -1,0 +1,32 @@
+[package]
+name = "obligate"
+description = "Checks that a project's Contract and its tests agree"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.99"
+repository = "https://github.com/isaacjwilliams/obligate"
+publish = false
+
+# Not pinned to exact versions, because that would clash with the versions a project using obligate has pinned.
+# Cargo.lock holds the exact ones used here.
+[dependencies]
+# Gives syn line numbers.
+proc-macro2 = { version = "1.0.106", features = ["span-locations"] }
+# Reads what Cargo and cargo-mutants say in JSON.
+serde_json = "1.0.140"
+# Reads Rust code.
+syn = { version = "3.0.6", default-features = false, features = ["full", "parsing"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+cognitive_complexity = "warn"
+
+# Used by `mise run mutate`, which builds obligate many times.
+[profile.mutants]
+inherits = "test"
+debug = "none"
